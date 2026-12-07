@@ -2,6 +2,8 @@
 
 This repository serves as an integration test target for **Nimbus CI** pipeline verification.
 
+The [Weekender event-booking demo](fullstack-demo/README.md) adds a Vite and React frontend, a TypeScript API, and a SQLite database for Parikshak browser and code QA runs. Nimbus type-checks and builds the demo.
+
 ## Architecture & Project Structure
 
 ```tree
@@ -9,7 +11,8 @@ This repository serves as an integration test target for **Nimbus CI** pipeline 
 ├── .gitignore
 ├── .nimbus/
 │   └── workflows/
-│       └── nimbus-ci.yml        # CI pipeline specification (9 Jobs)
+│       └── nimbus-ci.yml        # CI pipeline specification (10 jobs)
+├── fullstack-demo/             # Weekender React frontend and TypeScript API
 ├── node-app/                    # Node.js service
 │   ├── package.json
 │   ├── src/
@@ -31,7 +34,7 @@ This repository serves as an integration test target for **Nimbus CI** pipeline 
 └── Readme.md
 ```
 
-## CI Jobs Overview (9 Jobs)
+## CI Jobs Overview
 
 1. **`node-app-test` (`node:22`)**:
    - Executes main service and native Node test runner (`node --test`)
@@ -51,3 +54,5 @@ This repository serves as an integration test target for **Nimbus CI** pipeline 
    - Validates workspace manifest presence and scans for unintended leaked secrets
 9. **`build-packaging` (`alpine:latest`)**:
    - Packages distribution tarballs for Node and Python services into `dist/`
+10. **`fullstack-demo-build` (`node:22`)**:
+    - Type-checks and builds Weekender

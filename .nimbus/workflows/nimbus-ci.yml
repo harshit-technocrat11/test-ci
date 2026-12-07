@@ -143,3 +143,9 @@ jobs:
       - echo "Simulating distribution upload workload..."
       - sleep 25
       - echo "Build packaging completed successfully"
+
+  fullstack-demo-build:
+    image: node:22
+    steps:
+      - npm --prefix fullstack-demo ci
+      - npm --prefix fullstack-demo run build
