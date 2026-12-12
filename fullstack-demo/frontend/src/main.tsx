@@ -152,7 +152,11 @@ function App() {
             <p>Live music, hands-on workshops, and unexpected plans close to home.</p>
             <button className="accent" onClick={() => listing.current?.scrollIntoView({ behavior: 'smooth' })}>Explore events <span aria-hidden="true">↘</span></button>
           </div>
-          <button className="feature-link" onClick={() => openEvent(featured.id)}><span>FEATURED EVENT</span>{featured.title} ↗</button>
+          <button className="feature-link" aria-labelledby="featured-event-label"
+            aria-describedby="featured-event-title" onClick={() => openEvent(featured.id)}>
+            <span id="featured-event-label">FEATURED EVENT</span>
+            <span id="featured-event-title" className="feature-title">{featured.title} <i aria-hidden="true">↗</i></span>
+          </button>
         </section>}
         <section className="listing" ref={listing} aria-labelledby="events-heading">
           <div className="section-heading"><div><h2 id="events-heading">Upcoming events</h2><p>Bengaluru, India</p></div>

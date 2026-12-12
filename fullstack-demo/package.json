@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "vite frontend",
     "build": "tsc --noEmit && vite build frontend",
-    "start": "node --experimental-strip-types backend/src/server.ts"
+    "start": "node --experimental-strip-types backend/src/server.ts",
+    "test": "node --experimental-strip-types --test backend/src/services/bookings.test.ts"
   },
   "dependencies": {
     "express": "^5.1.0",

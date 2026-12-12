@@ -28,6 +28,8 @@ Sign in with **Alice@fakefail.com** and **1234abc**, or register a separate demo
 
 ## Agent scenarios
 
+- From a fresh signed-out browser, click the button named **FEATURED EVENT**, verify the **Afterdark Sessions** dialog, and check that **Sign in to book** is visible. The featured button's accessible name stays stable while its description identifies the current event.
+- Run `npm test` in `fullstack-demo/` for repeatable booking checks against an in-memory database.
 - Filter the catalog, open event details, sign in, and book tickets. Refresh to see the same bookings in **My tickets**.
 - Book all four tickets to **Clay & Coffee**, see it sell out, then cancel and confirm availability returns.
 - Register a second account and verify that **My tickets** only shows that account's bookings.
