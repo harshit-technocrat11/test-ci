@@ -77,6 +77,16 @@ dialog::backdrop { background: #1f142aca; }
 .form label { font-size: .9rem; font-weight: 700; display: grid; gap: 5px; }
 .primary { color: white; background: #6435ad; border-color: #6435ad; }
 .primary:hover { background: #512b8e; }
+.vendor-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.vendor-grid h2 { margin-block: 0 12px; }
+.vendor-create { padding: 20px; border: 1px solid #e4d8eb; border-radius: 14px; background: white; }
+.vendor-create :is(input, select, textarea) { width: 100%; padding: 8px; border: 1px solid #cbbbd6; border-radius: 6px; font: inherit; }
+.vendor-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 760px) {
+  .vendor-grid { grid-template-columns: 1fr; }
+  .header-inner { flex-wrap: wrap; }
+  .header-inner nav { flex-wrap: wrap; }
+}
 @media (max-width: 600px) {
   .shell { width: calc(100% - 26px); }
   nav { gap: 3px; }

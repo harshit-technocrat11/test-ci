@@ -1,5 +1,5 @@
 {
-  "name": "weekender-demo",
+  "name": "event-booking-platfrom",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,7 @@
     "dev": "vite frontend",
     "build": "tsc --noEmit && vite build frontend",
     "start": "node --experimental-strip-types backend/src/server.ts",
-    "test": "node --experimental-strip-types --test backend/src/services/bookings.test.ts"
+    "test": "node --experimental-strip-types --test backend/src/services/bookings.test.ts backend/src/services/vendor-events.test.ts"
   },
   "dependencies": {
     "express": "^5.1.0",

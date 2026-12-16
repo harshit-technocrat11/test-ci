@@ -3,7 +3,7 @@ export type Event = {
   description: string; price_cents: number; capacity: number; available: number;
 };
 
-export type Account = { id: number; name: string; email: string };
+export type Account = { id: number; name: string; email: string; role: 'customer' | 'vendor' };
 export type Booking = {
   id: number; title: string; venue: string; starts_at: string; price_cents: number;
   quantity: number; status: 'confirmed' | 'cancelled';
