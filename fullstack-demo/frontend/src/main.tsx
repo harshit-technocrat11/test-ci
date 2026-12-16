@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { api } from './api.ts';
 import type { Account, Booking, Event } from './api.ts';
 import './styles.css';
+import { VendorDashboard } from './VendorDashboard.tsx';
 
 const categories = ['All events', 'Music', 'Workshops', 'Food & Drink', 'Wellness'];
 const covers: Record<string, string> = {
@@ -39,7 +40,7 @@ function App() {
   const [events, setEvents] = useState<Event[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [account, setAccount] = useState<Account | null>(null);
-  const [view, setView] = useState<'discover' | 'tickets'>('discover');
+  const [view, setView] = useState<'discover' | 'tickets' | 'vendor'>('discover');
   const [category, setCategory] = useState(categories[0]);
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<number>();
@@ -83,6 +84,7 @@ function App() {
     setView('discover');
     setError('');
     setFeedback('');
+    if (view === 'vendor') void refreshing().catch((reason: Error) => setError(reason.message));
   }
 
   function openEvent(id: number) {
@@ -128,10 +130,12 @@ function App() {
   const dialogOpen = Boolean(authMode || selected || cancelId);
   return <>
     <header className="site-header"><div className="shell header-inner">
-      <button className="brand" onClick={discover} disabled={busy}><span aria-hidden="true">✳</span>weekender<span className="brand-dot">.</span></button>
+      <button className="brand" onClick={discover} disabled={busy}><span aria-hidden="true">✳</span>Event-booking-platfrom</button>
       <nav aria-label="Main navigation">
         <button className="ghost nav-link" aria-current={view === 'discover' ? 'page' : undefined} onClick={discover} disabled={busy}>Discover</button>
         <button className="ghost nav-link" aria-current={view === 'tickets' ? 'page' : undefined} onClick={showTickets} disabled={busy}>My tickets</button>
+        {account?.role === 'vendor' && <button className="ghost nav-link" aria-current={view === 'vendor' ? 'page' : undefined}
+          onClick={() => { setError(''); setFeedback(''); setView('vendor'); }}>Vendor dashboard</button>}
         {account ? <button className="outline" disabled={busy} onClick={() => void run(async () => {
           await api('auth/logout', 'POST'); setAccount(null); setBookings([]); setView('discover');
         })}>Sign out</button> : <button className="outline" disabled={busy || loading} onClick={() => {
@@ -183,7 +187,7 @@ function App() {
           </div>
           {visible.length === 0 && <p className="empty">No events match your search.</p>}
         </section>
-      </> : <section className="listing">
+      </> : view === 'vendor' && account?.role === 'vendor' ? <VendorDashboard vendorName={account.name} /> : <section className="listing">
         <div className="section-heading"><div><h1>My tickets</h1><p>{account?.name}</p></div><button className="outline" onClick={discover} disabled={busy}>Browse events</button></div>
         {bookings.length === 0 && <p className="empty">You have no bookings yet.</p>}
         <div className="ticket-list">

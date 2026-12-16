@@ -27,7 +27,19 @@ export function openDatabase(path: string) {
     CREATE INDEX IF NOT EXISTS bookings_user ON bookings(user_id);
   `);
 
-  const seed = db.prepare('INSERT OR IGNORE INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+  // Existing demo databases keep their bookings and published catalog.
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('users') WHERE name = 'role'").get()) {
+    db.exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'customer' CHECK(role IN ('customer', 'vendor'))");
+  }
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('events') WHERE name = 'vendor_id'").get()) {
+    db.exec('ALTER TABLE events ADD COLUMN vendor_id INTEGER REFERENCES users(id)');
+  }
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('events') WHERE name = 'status'").get()) {
+    db.exec("ALTER TABLE events ADD COLUMN status TEXT NOT NULL DEFAULT 'published' CHECK(status IN ('draft', 'published'))");
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS events_vendor ON events(vendor_id)');
+
+  const seed = db.prepare('INSERT OR IGNORE INTO events (id, title, category, venue, starts_at, description, price_cents, capacity) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
   const date = (days: number, time: string) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10) + 'T' + time;
   const events = [
     [1, 'Afterdark Sessions', 'Music', 'The Foundry, Bengaluru', date(10, '19:30'),
@@ -46,6 +58,21 @@ export function openDatabase(path: string) {
     const salt = randomBytes(16).toString('hex');
     db.prepare('INSERT OR IGNORE INTO users (name, email, salt, password_hash) VALUES (?, ?, ?, ?)')
       .run('Alice', demoEmail, salt, scryptSync('1234abc', salt, 64).toString('hex'));
+  }
+  const vendors = [
+    { email: 'studio@weekender.test', name: 'Studio Terracotta', eventIds: [2, 3] },
+    { email: 'collective@weekender.test', name: 'Bengaluru Collective', eventIds: [1, 4] },
+  ];
+  const assignEvents = db.prepare(`UPDATE events
+    SET vendor_id = (SELECT id FROM users WHERE email = ? AND role = 'vendor')
+    WHERE vendor_id IS NULL AND id IN (?, ?)`);
+  for (const { email, name, eventIds } of vendors) {
+    if (!db.prepare('SELECT id FROM users WHERE email = ?').get(email)) {
+      const salt = randomBytes(16).toString('hex');
+      db.prepare("INSERT OR IGNORE INTO users (name, email, salt, password_hash, role) VALUES (?, ?, ?, ?, 'vendor')")
+        .run(name, email, salt, scryptSync('demo-vendor-2026', salt, 64).toString('hex'));
+    }
+    assignEvents.run(email, eventIds[0], eventIds[1]);
   }
   return db;
 }

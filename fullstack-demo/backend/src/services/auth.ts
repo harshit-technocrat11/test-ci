@@ -6,7 +6,7 @@ import { HttpError } from '../middleware/errors.ts';
 const deriveKey = promisify(scrypt);
 export const sessionAge = 8 * 60 * 60 * 1000;
 const digest = (token: string) => createHash('sha256').update(token).digest('hex');
-type Account = { id: number; name: string; email: string };
+type Account = { id: number; name: string; email: string; role: 'customer' | 'vendor' };
 type Credentials = Account & { salt: string; password_hash: string };
 
 export function authService(db: DatabaseSync) {
@@ -25,7 +25,7 @@ export function authService(db: DatabaseSync) {
       const result = db.prepare('INSERT OR IGNORE INTO users (name, email, salt, password_hash) VALUES (?, ?, ?, ?)')
         .run(name, email, salt, key.toString('hex'));
       if (!result.changes) throw new HttpError(409, 'An account already exists for that email.');
-      return { id: Number(result.lastInsertRowid), name, email };
+      return { id: Number(result.lastInsertRowid), name, email, role: 'customer' as const };
     },
     async login(body: Record<string, unknown>) {
       const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -37,7 +37,7 @@ export function authService(db: DatabaseSync) {
       const key = await deriveKey(password, row?.salt ?? 'weekender-invalid-account', 64) as Buffer;
       const matches = timingSafeEqual(key, row ? Buffer.from(row.password_hash, 'hex') : Buffer.alloc(64));
       if (!row || !matches) throw new HttpError(401, 'Email or password is incorrect.');
-      return { id: row.id, email: row.email, name: row.name };
+      return { id: row.id, email: row.email, name: row.name, role: row.role };
     },
     issue(userId: number) {
       const token = randomBytes(32).toString('base64url');
@@ -47,7 +47,7 @@ export function authService(db: DatabaseSync) {
     },
     read(token: string) {
       return db.prepare(`
-        SELECT users.id, users.name, users.email FROM sessions JOIN users ON users.id = sessions.user_id
+        SELECT users.id, users.name, users.email, users.role FROM sessions JOIN users ON users.id = sessions.user_id
         WHERE token_hash = ? AND expires_at > ?
       `).get(digest(token), Date.now()) as Account | undefined;
     },

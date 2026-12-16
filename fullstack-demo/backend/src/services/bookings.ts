@@ -2,18 +2,18 @@ import type { DatabaseSync } from 'node:sqlite';
 import { HttpError } from '../middleware/errors.ts';
 
 const availability = `
-  SELECT events.*, capacity - COALESCE((
+  SELECT id, title, category, venue, starts_at, description, price_cents, capacity, capacity - COALESCE((
     SELECT SUM(quantity) FROM bookings WHERE event_id = events.id AND status = 'confirmed'
   ), 0) AS available FROM events
 `;
 
 export function bookingService(db: DatabaseSync, fault?: string) {
-  const eventById = db.prepare(availability + ' WHERE id = ?');
+  const eventById = db.prepare(availability + " WHERE id = ? AND status = 'published'");
   const ticket = db.prepare('SELECT * FROM bookings WHERE id = ?');
 
   return {
     events() {
-      return db.prepare(availability + ' ORDER BY starts_at, id').all();
+      return db.prepare(availability + " WHERE status = 'published' ORDER BY starts_at, id").all();
     },
     list(userId: number) {
       return db.prepare(`
